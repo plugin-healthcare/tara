@@ -9,6 +9,20 @@ from tara.cli import app
 runner = CliRunner()
 
 
+def test_init_preserves_team_instructions_and_mcp(repo):
+    instructions = repo / ".github" / "copilot-instructions.md"
+    instructions.parent.mkdir()
+    instructions.write_text("Use the team test command.\n")
+    mcp = repo / ".mcp.json"
+    original = '{"mcpServers":{"team":{"command":"local-tool"}}}\n'
+    mcp.write_text(original)
+    result = runner.invoke(app, ["init", "base"])
+    assert result.exit_code == 0, result.output
+    assert instructions.read_text() == "Use the team test command.\n"
+    assert mcp.read_text() == original
+    assert "skipped .mcp.json" in result.output
+
+
 def test_skill_list_empty_hints_at_all(repo):
     result = runner.invoke(app, ["skill", "list"])
     assert result.exit_code == 0
