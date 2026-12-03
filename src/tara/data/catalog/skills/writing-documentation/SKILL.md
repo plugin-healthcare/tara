@@ -1,14 +1,21 @@
 ---
 name: writing-documentation
-description: "Use when writing or improving documentation: a README, a guide or how-to, module and API docstrings, usage examples, or an explanation of how something works. Covers audience, structure, docstrings, diagrams, and keeping docs in sync with the code. For specific artifacts, defer to the ADR, changelog, and runbook skills and templates."
+description: "Use Diátaxis to write or review tutorials, how-to guides, reference and explanation. Use this skill for READMEs, API docstrings and usage examples."
 ---
 
 # Writing documentation
 
-Good documentation answers a reader's question faster than reading the code would.
-Write for that reader: the why, the decisions, and how to use the thing, not the obvious what.
-Prose style (plain, no AI tells) is in `.github/copilot-instructions.md`; markdown-file mechanics are in `.github/instructions/markdown.instructions.md`.
-This skill is the how.
+Use the [Diátaxis compass](https://diataxis.fr/compass/) to choose the form that fits the reader's need.
+
+| Reader's need | Form | Example |
+| --- | --- | --- |
+| Learn by doing | Tutorial | Guide a new user through a first CI check in a sample project. |
+| Complete a task | How-to guide | Show a maintainer how to enable a CI check in an existing project. |
+| Look up a fact | Reference | List the check's flags, defaults and exit codes. |
+| Understand a decision | Explanation | Explain why the check reports differences without applying them. |
+
+Link to another form when the reader's goal changes.
+Use the four forms to guide individual pages without requiring four directories.
 
 ## Start from the reader
 
