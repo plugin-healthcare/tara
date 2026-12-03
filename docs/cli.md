@@ -19,6 +19,8 @@ $ tara [OPTIONS] COMMAND [ARGS]...
 
 **Commands**:
 
+* `browse`: Browse the starter catalog offline without...
+* `scan`: Recommend skills and MCP servers from...
 * `sync`: Sync skills (and optionally docs) from...
 * `init`: Set up this repo: Copilot core, MCP, agent...
 * `add`: Pick and install catalog artifacts...
@@ -30,6 +32,39 @@ $ tara [OPTIONS] COMMAND [ARGS]...
 * `skill`: Manage Copilot skills (.github/skills/).
 * `agent`: Manage Copilot agents (.github/agents/).
 * `opencode`: Port the Copilot setup into opencode files...
+
+## `tara browse`
+
+Browse the starter catalog offline without initializing a repository.
+
+**Usage**:
+
+```console
+$ tara browse [OPTIONS] [QUERY]
+```
+
+**Arguments**:
+
+* `[QUERY]`: Match task, name or source.
+
+**Options**:
+
+* `--kind TEXT`: Filter by skill, tool or mcp.
+* `--help`: Show this message and exit.
+
+## `tara scan`
+
+Recommend skills and MCP servers from wheels installed in this project's .venv.
+
+**Usage**:
+
+```console
+$ tara scan [OPTIONS]
+```
+
+**Options**:
+
+* `--help`: Show this message and exit.
 
 ## `tara sync`
 
@@ -213,10 +248,31 @@ $ tara skill [OPTIONS] COMMAND [ARGS]...
 
 **Commands**:
 
+* `copy`: Copy one bundled skill without...
 * `add`: Fetch a skill or set from the index or a...
 * `list`: List installed skills, or with --all, the...
 * `update`: Re-fetch one or all skills to their latest...
 * `remove`: Remove a skill from disk and the manifest.
+
+### `tara skill copy`
+
+Copy one bundled skill without initializing Tara or replacing existing files.
+
+**Usage**:
+
+```console
+$ tara skill copy [OPTIONS] NAME
+```
+
+**Arguments**:
+
+* `NAME`: [required]
+
+**Options**:
+
+* `--target [shared|claude|copilot]`: Project skill directory.  [required]
+* `--dry-run`: Preview without writing.
+* `--help`: Show this message and exit.
 
 ### `tara skill add`
 

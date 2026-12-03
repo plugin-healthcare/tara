@@ -81,3 +81,10 @@ repo = "https://github.com/github/gh-stack"
 path = "skills"
 ref = "main"
 description = "GitHub's gh-stack CLI skill for creating, viewing, and managing stacked pull requests."
+
+[sets.matt-pocock]
+repo = "https://github.com/mattpocock/skills"
+path = "skills/engineering"
+ref = "main"
+include = ["to-spec", "tdd", "diagnosing-bugs", "code-review"]
+description = "Write a spec, develop with tests, diagnose bugs, or review code."

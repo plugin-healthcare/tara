@@ -12,6 +12,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- An optional `migrating-tara` skill guides upgrades while preserving project edits and pinned skills.
+- `tara browse` lists offline recommendations, `tara scan` inspects local package evidence, and `tara skill copy` installs one bundled skill without project setup.
+- Optional repo, CI and Python setup advisors report findings without changing the project.
 - A `markdown-wrap` pre-commit hook (`tara.markdown_lint`) in the standard `.pre-commit-config.yaml`, failing on hard-wrapped markdown lines. Coding agents and editors default to wrapping prose at a column width like code; this repo's convention is one sentence per source line instead, so the hook catches the wrap before it's committed.
 
 ### Changed

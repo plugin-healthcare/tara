@@ -7,9 +7,12 @@ instructions are copied from package data into the repo's ``.github/``.
 
 from __future__ import annotations
 
+import os
 import shutil
+import tempfile
 import tomllib
 from dataclasses import dataclass
+from enum import StrEnum
 from pathlib import Path
 
 from tara import skills
@@ -156,6 +159,16 @@ def catalog_mcp() -> list[CatalogItem]:
     return items
 
 
+def mcp_package_matches(packages: set[str]) -> list[tuple[str, str]]:
+    """Return explicit package-to-server recommendations from the catalog."""
+    return [
+        (package, name)
+        for name, entry in _mcp_catalog_raw().items()
+        for package in entry.get("packages", [])
+        if package in packages
+    ]
+
+
 def catalog(kinds: list[str]) -> dict[str, list[CatalogItem]]:
     """Collect catalog items for each requested kind, keyed by kind."""
     out: dict[str, list[CatalogItem]] = {}
@@ -190,17 +203,75 @@ _DEST = {
     "instructions": GITHUB / "instructions",
 }
 
+_REFERENCE_TEMPLATES = {
+    "check-ci": ("templates/ci-github.yml",),
+    "check-py-env": (
+        "standards/python/pyproject-tools.toml",
+        "standards/python/pre-commit-config.yaml",
+    ),
+}
+
+
+class SkillTarget(StrEnum):
+    """Project directories available for an explicit file copy."""
+
+    shared = "shared"
+    claude = "claude"
+    copilot = "copilot"
+
+    @property
+    def directory(self) -> Path:
+        """Return the target directory relative to the project root."""
+        return {
+            self.shared: Path(".agents/skills"),
+            self.claude: Path(".claude/skills"),
+            self.copilot: skills.SKILLS_DIR,
+        }[self]
+
+
+def copy_bundled_skill(
+    item: CatalogItem, target: SkillTarget, dry_run: bool = False
+) -> str:
+    """Copy one bundled directory without replacing existing project files."""
+    if item.source is None or item.kind != "skill":
+        raise ValueError(f"{item.name} is not a bundled skill")
+    root = repo_root()
+    rel = target.directory / item.name
+    dest = root / rel
+    for component in (*reversed(rel.parents), rel):
+        path = root / component
+        if path.is_symlink():
+            raise skills.SkillError(f"skipped {rel} (symlink at {component})")
+        if path.exists() and not path.is_dir():
+            raise skills.SkillError(f"skipped {rel} ({component} is not a directory)")
+        if component == rel and path.exists():
+            if not (path / "SKILL.md").is_file() or (path / "SKILL.md").is_symlink():
+                raise skills.SkillError(f"skipped {rel} (no regular skill file)")
+            return f"  skipped {rel} (already exists: {component})"
+    if dry_run:
+        return f"  [dry-run] copy bundled {item.name} to {rel}"
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=dest.parent) as scratch:
+        payload = Path(scratch) / "payload"
+        shutil.copytree(item.source, payload, ignore=shutil.ignore_patterns(".git"))
+        for template in _REFERENCE_TEMPLATES.get(item.name, ()):
+            source = data_path() / template
+            references = payload / "references"
+            references.mkdir(exist_ok=True)
+            with (references / source.name).open("xb") as stream:
+                stream.write(source.read_bytes())
+        # Windows rename refuses existing targets; POSIX needs an exclusive reservation.
+        if os.name == "posix":
+            dest.mkdir()
+        payload.rename(dest)
+    return f"  skill   {rel} (bundled)"
+
 
 def install_item(item: CatalogItem) -> str:
     """Install one catalog item into the repo. Returns a status line."""
     if item.kind == "skill":
         if item.source is not None:  # bundled skill: copy the tree, no manifest entry
-            dest = repo_root() / skills.SKILLS_DIR / item.name
-            if dest.exists():
-                shutil.rmtree(dest)
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copytree(item.source, dest, ignore=shutil.ignore_patterns(".git"))
-            return f"  skill   {item.name} (bundled)"
+            return copy_bundled_skill(item, SkillTarget.copilot)
         if item.is_set:
             installed = skills.add_set(item.name)
             names = ", ".join(s.name for s, _ in installed)

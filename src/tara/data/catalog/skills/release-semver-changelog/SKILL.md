@@ -29,6 +29,11 @@ Seed it once with `tara new changelog` (writes `CHANGELOG.md` at the repo root):
 
 ## GitHub flow
 
+Draft a single imperative subject using [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/): `type(scope): description`.
+The scope is optional; use `!` before the colon for a breaking change.
+For example: `fix(init): preserve existing project instructions`.
+Keep the subject within 72 characters and omit the body and co-author trailers.
+
 ```
 main  <-  feature/<name>   (optional smaller branches off the feature branch)
   ^-  hotfix/<name>

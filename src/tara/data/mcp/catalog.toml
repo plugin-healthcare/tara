@@ -31,6 +31,7 @@ command = "uvx"
 args = ["mcp-server-git@2026.6.16"]
 
 [servers.polars]
+packages = ["polars"]
 description = "Polars dataframe API help and documentation."
 [servers.polars.config]
 type = "http"

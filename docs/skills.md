@@ -5,6 +5,38 @@ Tara fetches them from git, pins them in `.tara/skills.lock`, and records them i
 
 ## Installing
 
+For an existing Tara setup, select `migrating-tara` in `tara add` or [read the migration steps](../src/tara/data/catalog/skills/migrating-tara/SKILL.md) without installing the skill.
+
+## Try a starter skill without setup
+
+Use the [offline catalog](starter-catalog.md) to choose one task.
+For example, to review a Claude project's instructions without running `tara init`:
+
+```bash
+tara browse repo-advisor
+tara skill copy repo-advisor --target claude --dry-run
+tara skill copy repo-advisor --target claude
+```
+
+Ask the harness to use `repo-advisor` to find duplicated rules.
+The copy command skips existing destinations and symlinks.
+Choose `shared` for `.agents/skills`, `claude` for `.claude/skills`, or `copilot` for `.github/skills` according to the reader's discovery rules.
+Tara copies only the selected bundled skill; the command does not register it for updates.
+
+Use `tara scan` from the project root to list local skills and package matches from wheel installations in `.venv`.
+It does not inspect a global environment, import project code, contact a registry or start an MCP server.
+An installed package is a reason to consider a skill, not evidence that a corresponding server is running.
+
+For TDD, use the linked upstream skill with one agreed criterion, from an OpenSpec scenario or plain text.
+For example: given an unsupported environment, when a deployment is requested, report an error before invoking the deployer.
+Write a test with a recording deployer, observe it fail on the original code, then make it pass before refactoring.
+
+## Install upstream skills
+
+The existing upstream installer can replace a same-named skill directory.
+Check for local edits and name conflicts before using it in an existing project.
+Only `tara skill copy` guarantees that it skips an existing bundled-skill destination.
+
 Skills are grouped into themes in the `tara init` / `tara add` picker: pick a theme and all of its skills install at once.
 You can also install directly:
 

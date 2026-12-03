@@ -8,6 +8,9 @@ Tara is Python and uv focused and Copilot-first, with opencode supported and fra
 
 ## Why use it
 
+Start with the [starter catalog](docs/starter-catalog.md) to choose one practice without running `tara init`.
+See [standalone skills](docs/skills.md#try-a-starter-skill-without-setup) to preview a copy for your project.
+
 Agents deliver quality when they have guardrails, not when they burn through tokens guessing.
 That takes discipline and structure from both the developer and the agent.
 An agent is far more useful when it knows how your project is built: its conventions, the tools it uses, and the quality bar a change has to clear.
