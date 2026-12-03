@@ -129,7 +129,7 @@ def test_install_bundled_skill_copies_tree(repo, tmp_path, monkeypatch):
     assert "writing-adrs" not in skills.read_manifest()
 
 
-def test_install_bundled_skill_overwrites_existing(repo, tmp_path, monkeypatch):
+def test_install_bundled_skill_preserves_existing(repo, tmp_path, monkeypatch):
     from tara import skills
 
     data_dir = tmp_path / "data"
@@ -142,4 +142,4 @@ def test_install_bundled_skill_overwrites_existing(repo, tmp_path, monkeypatch):
     stale.write_text("stale\n")
 
     catalog.install_item(item)
-    assert not stale.exists()
+    assert stale.read_text() == "stale\n"

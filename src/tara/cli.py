@@ -33,6 +33,7 @@ from tara import opencode as opencode_mod
 from tara import review as review_mod
 from tara import skills as skills_mod
 from tara import standards as standards_mod
+from tara import starter
 from tara import sync as sync_mod
 from tara.core import (
     ALL_TOOLS,
@@ -64,6 +65,30 @@ ToolOpt = Annotated[
 ]
 
 MENU_KINDS = ["skills", "agents", "prompts", "instructions", "mcp"]
+
+
+@app.command()
+def browse(
+    query: Annotated[str, typer.Argument(help="Match task, name or source.")] = "",
+    kind: Annotated[
+        str | None, typer.Option(help="Filter by skill, tool or mcp.")
+    ] = None,
+) -> None:
+    """Browse the starter catalog offline without initializing a repository."""
+    if kind is not None and kind not in {"skill", "tool", "mcp"}:
+        raise typer.BadParameter("choose skill, tool or mcp", param_hint="--kind")
+    typer.echo("\n".join(starter.browse(query, kind)) or "No catalog matches.")
+
+
+@app.command()
+def scan() -> None:
+    """Recommend skills and MCP servers from wheels installed in this project's .venv."""
+    try:
+        lines = starter.scan(repo_root())
+    except (OSError, ValueError) as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(1) from exc
+    typer.echo("\n".join(lines) or "No matching catalog recommendations.")
 
 
 @app.command()
@@ -386,6 +411,28 @@ skill_app = typer.Typer(
     help="Manage Copilot skills (.github/skills/).", no_args_is_help=True
 )
 app.add_typer(skill_app, name="skill")
+
+
+@skill_app.command("copy")
+def skill_copy(
+    name: str,
+    target: Annotated[
+        catalog_mod.SkillTarget, typer.Option(help="Project skill directory.")
+    ],
+    dry_run: DryRun = False,
+) -> None:
+    """Copy one bundled skill without initializing Tara or replacing existing files."""
+    item = next(
+        (it for it in catalog_mod.catalog_skills() if it.name == name and it.source),
+        None,
+    )
+    if item is None:
+        raise typer.BadParameter(f"unknown bundled skill: {name}")
+    try:
+        typer.echo(catalog_mod.copy_bundled_skill(item, target, dry_run))
+    except (OSError, skills_mod.SkillError) as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(1) from exc
 
 
 @skill_app.command("add")
