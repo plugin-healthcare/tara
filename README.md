@@ -62,6 +62,9 @@ tara audit           # lint your skills/agents/instructions for best practices
 
 Once the files are in place, see [`docs/using-in-copilot.md`](docs/using-in-copilot.md) for how your agent picks up each artifact (instructions, skills, agents, prompts, MCP) while you code.
 
+To compare coding assistants or find a skill for your next task, see [Choose a coding harness and a skill](docs/skills-and-harnesses.md).
+The [sources and inspiration](docs/sources.md) page explains which engineering practices and upstream projects informed Tara.
+
 ## Commands
 
 Full reference (every command, flag, and argument) is auto-generated in [`docs/cli.md`](docs/cli.md); refresh it with `uv run python scripts/gen_cli_docs.py`.
