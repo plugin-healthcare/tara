@@ -102,24 +102,38 @@ def assemble_instructions(stack: str | None) -> str:
 # ── Writers (GitHub Copilot only) ─────────────────────────────────────────────
 
 
-def _write(rel: Path, text: str, dry_run: bool) -> str:
-    path = repo_root() / rel
+def _write(rel: Path, text: str, dry_run: bool, *, create_only: bool = False) -> str:
+    root = repo_root()
+    path = root / rel
+    if path.is_symlink() or any((root / parent).is_symlink() for parent in rel.parents):
+        return f"  skipped {rel} (symlink)"
+    if create_only and path.exists():
+        return f"  skipped {rel} (already exists)"
     if dry_run:
         return f"  [dry-run] {rel}"
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(text)
+    if create_only:
+        try:
+            with path.open("x") as stream:
+                stream.write(text)
+        except FileExistsError:
+            return f"  skipped {rel} (already exists)"
+    else:
+        path.write_text(text)
     return f"  wrote {rel}"
 
 
 def write_instructions(stack: str | None, dry_run: bool) -> str:
     """Write ``.github/copilot-instructions.md`` from the assembled instructions."""
-    return _write(COPILOT_INSTRUCTIONS, assemble_instructions(stack), dry_run)
+    return _write(
+        COPILOT_INSTRUCTIONS, assemble_instructions(stack), dry_run, create_only=True
+    )
 
 
 def write_mcp(stack: str | None, dry_run: bool) -> str:
     """Write ``.mcp.json`` with the MCP servers merged for ``stack``."""
     content = json.dumps({"mcpServers": merged_servers(stack)}, indent=2) + "\n"
-    return _write(MCP_CONFIG, content, dry_run)
+    return _write(MCP_CONFIG, content, dry_run, create_only=True)
 
 
 # ── opencode MCP schema translation ───────────────────────────────────────────
